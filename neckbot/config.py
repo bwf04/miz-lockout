@@ -28,8 +28,8 @@ class Config:
 
     # Whose posts to follow.
     target_user: str = "heanbangerfacerip2"
-    # Optional: only count posts in this subreddit (case-insensitive), e.g. "Brewers".
-    subreddit: str | None = None
+    # Only count posts in this subreddit (case-insensitive). Empty means any subreddit.
+    subreddit: str | None = "baseball"
     # Optional: only count posts whose title matches this regex (case-insensitive).
     title_regex: re.Pattern | None = None
 
@@ -66,7 +66,7 @@ class Config:
             ),
             imgur_client_id=_env("IMGUR_CLIENT_ID", required=not dry_run) or "",
             target_user=_env("NECKBOT_TARGET_USER", "heanbangerfacerip2"),
-            subreddit=_env("NECKBOT_SUBREDDIT") or None,
+            subreddit=_env("NECKBOT_SUBREDDIT") or "baseball",
             title_regex=re.compile(title_regex, re.IGNORECASE) if title_regex else None,
             max_post_age_hours=float(_env("NECKBOT_MAX_POST_AGE_HOURS", "36")),
             max_side=int(_env("NECKBOT_MAX_SIDE", "720")),

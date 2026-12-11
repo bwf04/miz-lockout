@@ -60,10 +60,16 @@ def test_image_url_direct_gallery_preview_and_self():
     assert image_url_for(SimpleNamespace(is_self=True)) is None
 
 
+def test_only_rbaseball_by_default():
+    assert _config().subreddit == "baseball"
+    assert belongs_to_series(SimpleNamespace(subreddit=SimpleNamespace(display_name="baseball"), title="x"), _config())
+    assert not belongs_to_series(SimpleNamespace(subreddit=SimpleNamespace(display_name="Brewers"), title="x"), _config())
+
+
 def test_series_filters():
     post = SimpleNamespace(subreddit=SimpleNamespace(display_name="Brewers"), title="Misiorowski neck day 12")
-    assert belongs_to_series(post, _config())
+    assert belongs_to_series(post, _config(subreddit=None))
     assert belongs_to_series(post, _config(subreddit="brewers"))
     assert not belongs_to_series(post, _config(subreddit="baseball"))
-    assert belongs_to_series(post, _config(title_regex=re.compile("neck", re.I)))
-    assert not belongs_to_series(post, _config(title_regex=re.compile("^unrelated", re.I)))
+    assert belongs_to_series(post, _config(subreddit=None, title_regex=re.compile("neck", re.I)))
+    assert not belongs_to_series(post, _config(subreddit=None, title_regex=re.compile("^unrelated", re.I)))

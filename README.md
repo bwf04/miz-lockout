@@ -6,8 +6,8 @@ A Reddit bot that follows u/heanbangerfacerip2's daily drawings of Jacob Misioro
 
 ## How it works
 
-1. Reads the user's post history from Reddit, oldest first, and takes the image from each
-   post (direct image links, galleries (first image) and Reddit previews of other links).
+1. Reads the user's post history from Reddit, oldest first, keeps only the posts in
+   **r/baseball**, and takes the image from each one (direct image links, galleries (first image) and Reddit previews of other links).
 2. For each post from the last 36 hours that the bot hasn't already commented on, it builds
    a GIF from that drawing and all earlier ones. All frames share one canvas and one scale,
    and each drawing sits on the bottom edge, so the neck grows upward. Each frame is
@@ -34,12 +34,12 @@ own comment history, so it is safe to run on a schedule.
    | `REDDIT_USERNAME`, `REDDIT_PASSWORD` | yes | the bot account |
    | `IMGUR_CLIENT_ID` | yes (not for `--dry-run`) | GIF hosting |
    | `NECKBOT_TARGET_USER` | no | defaults to `heanbangerfacerip2` |
-   | `NECKBOT_SUBREDDIT` | no | only count posts in this subreddit |
+   | `NECKBOT_SUBREDDIT` | no | only count posts in this subreddit; defaults to `baseball` |
    | `NECKBOT_TITLE_REGEX` | no | only count posts whose title matches, e.g. `neck|misiorowski` |
    | `NECKBOT_MAX_POST_AGE_HOURS` | no | default 36 |
    | `NECKBOT_MAX_SIDE` | no | longest GIF side in px, default 720 |
 
-   If the user posts anything other than the drawings, set `NECKBOT_SUBREDDIT` and/or
+   Only posts in r/baseball count. If the user also posts other images there, set
    `NECKBOT_TITLE_REGEX` so stray posts don't become frames (and so Day numbers are right).
 
 ## Running
@@ -52,8 +52,8 @@ python -m neckbot --loop 30     # keep running, checking every 30 minutes
 ```
 
 **GitHub Actions:** `.github/workflows/neckbot.yml` runs the bot hourly. Add the secrets
-above under *Settings → Secrets and variables → Actions* (and `NECKBOT_SUBREDDIT` /
-`NECKBOT_TITLE_REGEX` as *variables* if needed). Use *Run workflow* with "dry run" ticked
+above under *Settings → Secrets and variables → Actions* (and `NECKBOT_TITLE_REGEX` as a
+*variable* if needed). Use *Run workflow* with "dry run" ticked
 to preview the GIF as a downloadable artifact first.
 
 ## Etiquette
