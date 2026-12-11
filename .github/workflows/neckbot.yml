@@ -1,0 +1,49 @@
+name: neckbot
+
+on:
+  schedule:
+    - cron: "17 * * * *" # hourly; the bot only comments once per post
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build the GIF without uploading or commenting"
+        type: boolean
+        default: false
+
+concurrency:
+  group: neckbot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Restore downloaded drawings
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: drawings-${{ github.run_id }}
+          restore-keys: drawings-
+      - name: Run bot
+        env:
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+          REDDIT_USERNAME: ${{ secrets.REDDIT_USERNAME }}
+          REDDIT_PASSWORD: ${{ secrets.REDDIT_PASSWORD }}
+          IMGUR_CLIENT_ID: ${{ secrets.IMGUR_CLIENT_ID }}
+          NECKBOT_SUBREDDIT: ${{ vars.NECKBOT_SUBREDDIT }}
+          NECKBOT_TITLE_REGEX: ${{ vars.NECKBOT_TITLE_REGEX }}
+        run: python -m neckbot ${{ inputs.dry_run && '--dry-run' || '' }}
+      - name: Keep dry-run GIFs
+        if: ${{ inputs.dry_run }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gifs
+          path: out/
